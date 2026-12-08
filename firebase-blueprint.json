@@ -1,0 +1,171 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile, preferences, privacy settings, and mode toggles for ZYLO.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "username": { "type": "string", "description": "Handle without @." },
+        "displayName": { "type": "string", "description": "Profile display name." },
+        "bio": { "type": "string", "description": "Profile bio." },
+        "statusText": { "type": "string", "description": "Current status text." },
+        "noteText": { "type": "string", "description": "24h short Note bubble text." },
+        "accountMode": { "type": "string", "enum": ["personal", "creator", "studio"] },
+        "darkMode": { "type": "boolean" },
+        "padhaiMode": { "type": "boolean" },
+        "kidsMode": { "type": "boolean" },
+        "mummyPapaMode": { "type": "boolean" },
+        "privateAccount": { "type": "boolean" },
+        "activityStatus": { "type": "boolean" },
+        "storySharing": { "type": "boolean" },
+        "zyloCoins": { "type": "integer" },
+        "closeFriends": { "type": "array" },
+        "restrictedUsers": { "type": "array" },
+        "blockedUsers": { "type": "array" },
+        "mutedUsers": { "type": "array" },
+        "vaultPin": { "type": "string" },
+        "parentPin": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client must write FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client must write FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "username", "displayName", "accountMode", "darkMode", "padhaiMode", "kidsMode", "mummyPapaMode", "privateAccount", "activityStatus", "storySharing", "zyloCoins", "createdAt", "updatedAt"]
+    },
+    "UserPost": {
+      "title": "UserPost",
+      "description": "User-created photos, videos, reels, trial reels, remixes, and collabs.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorHandle": { "type": "string" },
+        "caption": { "type": "string" },
+        "mediaType": { "type": "string", "enum": ["photo", "video", "reel", "trial_reel", "remix"] },
+        "mediaUri": { "type": "string" },
+        "filterName": { "type": "string" },
+        "musicTitle": { "type": "string" },
+        "collabPartner": { "type": "string" },
+        "productTag": { "type": "string" },
+        "stickerLabel": { "type": "string" },
+        "addYoursPrompt": { "type": "string" },
+        "hashtags": { "type": "array" },
+        "pinned": { "type": "boolean" },
+        "archived": { "type": "boolean" },
+        "trialReel": { "type": "boolean" },
+        "reposted": { "type": "boolean" },
+        "likesCount": { "type": "integer" },
+        "commentsCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "authorName", "authorHandle", "caption", "mediaType", "pinned", "archived", "trialReel", "reposted", "likesCount", "commentsCount", "createdAt", "updatedAt"]
+    },
+    "SavedItem": {
+      "title": "SavedItem",
+      "description": "Saved posts and reels in collections.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "postId": { "type": "string" },
+        "title": { "type": "string" },
+        "authorHandle": { "type": "string" },
+        "collectionName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "postId", "title", "authorHandle", "collectionName", "createdAt"]
+    },
+    "VaultItem": {
+      "title": "VaultItem",
+      "description": "PIN-protected private notes and secrets in Secret Vault.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "secretBody": { "type": "string" },
+        "category": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "secretBody", "category", "createdAt", "updatedAt"]
+    },
+    "StoryHighlight": {
+      "title": "StoryHighlight",
+      "description": "User stories and profile highlights.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "storyText": { "type": "string" },
+        "sticker": { "type": "string" },
+        "music": { "type": "string" },
+        "closeFriendsOnly": { "type": "boolean" },
+        "addYoursPrompt": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "storyText", "closeFriendsOnly", "createdAt"]
+    },
+    "ChatThread": {
+      "title": "ChatThread",
+      "description": "DM, Group Chat, Broadcast Channel, or Offline chat thread.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "handle": { "type": "string" },
+        "threadType": { "type": "string", "enum": ["dm", "group", "channel", "offline"] },
+        "lastMessage": { "type": "string" },
+        "memberCount": { "type": "integer" },
+        "offlineQueueCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "handle", "threadType", "lastMessage", "memberCount", "offlineQueueCount", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Individual message inside a ChatThread.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "chatId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "body": { "type": "string" },
+        "mediaUri": { "type": "string" },
+        "fromSelf": { "type": "boolean" },
+        "offlinePending": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "chatId", "senderName", "body", "fromSelf", "offlinePending", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user's ZYLO profile, settings, and privacy lists."
+    },
+    "/users/{userId}/posts/{postId}": {
+      "schema": { "$ref": "#/entities/UserPost" },
+      "description": "User's published, pinned, archived, collab, and trial reel posts."
+    },
+    "/users/{userId}/savedItems/{savedId}": {
+      "schema": { "$ref": "#/entities/SavedItem" },
+      "description": "Bookmarked posts and reels."
+    },
+    "/users/{userId}/vaultItems/{vaultId}": {
+      "schema": { "$ref": "#/entities/VaultItem" },
+      "description": "Secret Vault encrypted/PIN-gated private notes."
+    },
+    "/users/{userId}/highlights/{highlightId}": {
+      "schema": { "$ref": "#/entities/StoryHighlight" },
+      "description": "User stories and profile highlights."
+    },
+    "/users/{userId}/conversations/{chatId}": {
+      "schema": { "$ref": "#/entities/ChatThread" },
+      "description": "User's DMs, group chats, channels, and offline-queued chats."
+    },
+    "/users/{userId}/conversations/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages belonging to a user's conversation thread."
+    }
+  }
+}

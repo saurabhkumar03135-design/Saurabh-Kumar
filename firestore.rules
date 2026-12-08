@@ -1,0 +1,310 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidStringList(val, maxItems) {
+      return val is list &&
+             val.size() <= maxItems &&
+             (val.size() == 0 || (val[0] is string && val[0].size() <= 60));
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.username is string && data.username.size() >= 2 && data.username.size() <= 30 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 50 &&
+             data.accountMode in ['personal', 'creator', 'studio'] &&
+             data.darkMode is bool &&
+             data.padhaiMode is bool &&
+             data.kidsMode is bool &&
+             data.mummyPapaMode is bool &&
+             data.privateAccount is bool &&
+             data.activityStatus is bool &&
+             data.storySharing is bool &&
+             data.zyloCoins is int && data.zyloCoins >= 0 && data.zyloCoins <= 1000000 &&
+             (!('bio' in data) || (data.bio is string && data.bio.size() <= 200)) &&
+             (!('statusText' in data) || (data.statusText is string && data.statusText.size() <= 80)) &&
+             (!('noteText' in data) || (data.noteText is string && data.noteText.size() <= 60)) &&
+             (!('closeFriends' in data) || isValidStringList(data.closeFriends, 50)) &&
+             (!('restrictedUsers' in data) || isValidStringList(data.restrictedUsers, 50)) &&
+             (!('blockedUsers' in data) || isValidStringList(data.blockedUsers, 50)) &&
+             (!('mutedUsers' in data) || isValidStringList(data.mutedUsers, 50)) &&
+             (!('vaultPin' in data) || (data.vaultPin is string && data.vaultPin.size() <= 10)) &&
+             (!('parentPin' in data) || (data.parentPin is string && data.parentPin.size() <= 10)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidUserPost(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 50 &&
+             data.authorHandle is string && data.authorHandle.size() >= 1 && data.authorHandle.size() <= 35 &&
+             data.caption is string && data.caption.size() <= 500 &&
+             data.mediaType in ['photo', 'video', 'reel', 'trial_reel', 'remix'] &&
+             data.pinned is bool &&
+             data.archived is bool &&
+             data.trialReel is bool &&
+             data.reposted is bool &&
+             data.likesCount is int && data.likesCount >= 0 && data.likesCount <= 10000000 &&
+             data.commentsCount is int && data.commentsCount >= 0 && data.commentsCount <= 10000000 &&
+             (!('mediaUri' in data) || (data.mediaUri is string && data.mediaUri.size() <= 600)) &&
+             (!('filterName' in data) || (data.filterName is string && data.filterName.size() <= 40)) &&
+             (!('musicTitle' in data) || (data.musicTitle is string && data.musicTitle.size() <= 80)) &&
+             (!('collabPartner' in data) || (data.collabPartner is string && data.collabPartner.size() <= 50)) &&
+             (!('productTag' in data) || (data.productTag is string && data.productTag.size() <= 80)) &&
+             (!('stickerLabel' in data) || (data.stickerLabel is string && data.stickerLabel.size() <= 60)) &&
+             (!('addYoursPrompt' in data) || (data.addYoursPrompt is string && data.addYoursPrompt.size() <= 80)) &&
+             (!('hashtags' in data) || isValidStringList(data.hashtags, 15)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSavedItem(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.postId is string && data.postId.size() >= 1 && data.postId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             data.authorHandle is string && data.authorHandle.size() >= 1 && data.authorHandle.size() <= 40 &&
+             data.collectionName is string && data.collectionName.size() >= 1 && data.collectionName.size() <= 40 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidVaultItem(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             data.secretBody is string && data.secretBody.size() >= 1 && data.secretBody.size() <= 1000 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 30 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidStoryHighlight(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 40 &&
+             data.storyText is string && data.storyText.size() <= 200 &&
+             data.closeFriendsOnly is bool &&
+             (!('sticker' in data) || (data.sticker is string && data.sticker.size() <= 60)) &&
+             (!('music' in data) || (data.music is string && data.music.size() <= 80)) &&
+             (!('addYoursPrompt' in data) || (data.addYoursPrompt is string && data.addYoursPrompt.size() <= 80)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidChatThread(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 60 &&
+             data.handle is string && data.handle.size() >= 1 && data.handle.size() <= 40 &&
+             data.threadType in ['dm', 'group', 'channel', 'offline'] &&
+             data.lastMessage is string && data.lastMessage.size() <= 300 &&
+             data.memberCount is int && data.memberCount >= 1 && data.memberCount <= 10000 &&
+             data.offlineQueueCount is int && data.offlineQueueCount >= 0 && data.offlineQueueCount <= 500 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidChatMessage(data, userId, chatId) {
+      return data.userId is string && data.userId == userId &&
+             data.chatId is string && data.chatId == chatId &&
+             data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 50 &&
+             data.body is string && data.body.size() >= 1 && data.body.size() <= 1000 &&
+             data.fromSelf is bool &&
+             data.offlinePending is bool &&
+             (!('mediaUri' in data) || (data.mediaUri is string && data.mediaUri.size() <= 600)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'username', 'displayName', 'accountMode',
+                         'darkMode', 'padhaiMode', 'kidsMode', 'mummyPapaMode',
+                         'privateAccount', 'activityStatus', 'storySharing',
+                         'zyloCoins', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'username', 'displayName', 'bio', 'statusText',
+                         'noteText', 'accountMode', 'darkMode', 'padhaiMode',
+                         'kidsMode', 'mummyPapaMode', 'privateAccount',
+                         'activityStatus', 'storySharing', 'zyloCoins',
+                         'closeFriends', 'restrictedUsers', 'blockedUsers',
+                         'mutedUsers', 'vaultPin', 'parentPin',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'username', 'displayName', 'bio', 'statusText',
+                         'noteText', 'accountMode', 'darkMode', 'padhaiMode',
+                         'kidsMode', 'mummyPapaMode', 'privateAccount',
+                         'activityStatus', 'storySharing', 'zyloCoins',
+                         'closeFriends', 'restrictedUsers', 'blockedUsers',
+                         'mutedUsers', 'vaultPin', 'parentPin', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /posts/{postId} {
+        allow get: if isOwner(userId) && isValidId(postId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(postId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'authorName', 'authorHandle', 'caption',
+                           'mediaType', 'pinned', 'archived', 'trialReel',
+                           'reposted', 'likesCount', 'commentsCount',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'authorName', 'authorHandle', 'caption',
+                           'mediaType', 'mediaUri', 'filterName', 'musicTitle',
+                           'collabPartner', 'productTag', 'stickerLabel',
+                           'addYoursPrompt', 'hashtags', 'pinned', 'archived',
+                           'trialReel', 'reposted', 'likesCount', 'commentsCount',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidUserPost(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(postId) &&
+                         isValidUserPost(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'caption', 'pinned', 'archived', 'trialReel',
+                           'reposted', 'likesCount', 'commentsCount',
+                           'collabPartner', 'productTag', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(postId);
+      }
+
+      match /savedItems/{savedId} {
+        allow get: if isOwner(userId) && isValidId(savedId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(savedId) &&
+                         incoming().keys().hasAll(['userId', 'postId', 'title', 'authorHandle', 'collectionName', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'postId', 'title', 'authorHandle', 'collectionName', 'createdAt']) &&
+                         isValidSavedItem(incoming(), userId);
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(savedId);
+      }
+
+      match /vaultItems/{vaultId} {
+        allow get: if isOwner(userId) && isValidId(vaultId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(vaultId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'secretBody', 'category', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'secretBody', 'category', 'createdAt', 'updatedAt']) &&
+                         isValidVaultItem(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(vaultId) &&
+                         isValidVaultItem(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'secretBody', 'category', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(vaultId);
+      }
+
+      match /highlights/{highlightId} {
+        allow get: if isOwner(userId) && isValidId(highlightId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(highlightId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'storyText', 'closeFriendsOnly', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'storyText', 'sticker', 'music', 'closeFriendsOnly', 'addYoursPrompt', 'createdAt']) &&
+                         isValidStoryHighlight(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(highlightId) &&
+                         isValidStoryHighlight(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'storyText', 'closeFriendsOnly']);
+
+        allow delete: if isOwner(userId) && isValidId(highlightId);
+      }
+
+      match /conversations/{chatId} {
+        allow get: if isOwner(userId) && isValidId(chatId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(chatId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'handle', 'threadType', 'lastMessage', 'memberCount', 'offlineQueueCount', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'handle', 'threadType', 'lastMessage', 'memberCount', 'offlineQueueCount', 'createdAt', 'updatedAt']) &&
+                         isValidChatThread(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(chatId) &&
+                         isValidChatThread(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'lastMessage', 'memberCount', 'offlineQueueCount', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(chatId);
+
+        match /messages/{messageId} {
+          allow get: if isOwner(userId) && isValidId(chatId) && isValidId(messageId);
+          allow list: if isOwner(userId) && isValidId(chatId);
+
+          allow create: if isOwner(userId) &&
+                           isValidId(chatId) &&
+                           isValidId(messageId) &&
+                           incoming().keys().hasAll(['userId', 'chatId', 'senderName', 'body', 'fromSelf', 'offlinePending', 'createdAt']) &&
+                           incoming().keys().hasOnly(['userId', 'chatId', 'senderName', 'body', 'mediaUri', 'fromSelf', 'offlinePending', 'createdAt']) &&
+                           isValidChatMessage(incoming(), userId, chatId) &&
+                           exists(/databases/$(database)/documents/users/$(userId)/conversations/$(chatId));
+
+          allow update: if isOwner(userId) &&
+                           isValidId(chatId) &&
+                           isValidId(messageId) &&
+                           isValidChatMessage(incoming(), userId, chatId) &&
+                           incoming().userId == existing().userId &&
+                           incoming().chatId == existing().chatId &&
+                           incoming().createdAt == existing().createdAt &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['offlinePending']);
+
+          allow delete: if isOwner(userId) && isValidId(chatId) && isValidId(messageId);
+        }
+      }
+    }
+  }
+}
